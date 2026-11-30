@@ -31,6 +31,8 @@ nav_exclude:                                            # The following paths ar
   - pages/react-habit-tracker-demo.html
   - pages/voice-clone-agent.md
   - pages/voice-clone-agent-en.md
+  - pages/agent-frameworks.md
+  - pages/agent-frameworks-en.md
   - documentation/partials/**                           # For Documentation Only
 
 
