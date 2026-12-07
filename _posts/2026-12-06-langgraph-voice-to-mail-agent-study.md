@@ -30,9 +30,9 @@ FastAPI가 요청을 받고 LangGraph가 이 흐름을 실행한다. 음성 분�
 ## 아키텍처 그림으로 코드 따라가기
 
 {% assign architecture_image = '/assets/images/voice-to-mail-architecture.png' | relative_url %}
-[![음성 메일 에이전트의 FastAPI, LangGraph, 외부 어댑터와 PostgreSQL 연결 구조]({{ architecture_image }})]({{ architecture_image }})
+<iframe src="{{ '/assets/voice-to-mail-diagram.html' | relative_url }}" title="음성 메일 에이전트 아키텍처 확대 뷰어" loading="lazy" style="display:block;width:100%;height:clamp(340px,65vh,640px);border:1px solid #888;border-radius:8px"></iframe>
 
-*이미지를 클릭하면 원본 크기로 볼 수 있다.*
+[다이어그램 원본 열기]({{ architecture_image }})
 
 LangGraph를 공부하면서 그래프의 흐름을 그리는 일은 비교적 수월했다. 어려웠던 건 그 흐름을 실제 코드로 옮기는 일이었다. 요청을 어디서 받고, 그래프 실행을 누가 시작하고, 외부 서비스를 어디서 연결할지 정할 때 이전 오케스트레이션 과제인 Smart Planner의 구조와 코드를 많이 참고했다.
 

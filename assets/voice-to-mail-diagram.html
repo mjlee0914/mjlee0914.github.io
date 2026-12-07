@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>음성 메일 에이전트 아키텍처</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); font: 15px system-ui, sans-serif; background: #f0e5fb; color: #241938; }
+  header { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px; background: #fff; }
+  button { min-width: 40px; min-height: 36px; font: inherit; cursor: pointer; }
+  output { min-width: 4em; text-align: center; }
+  #viewport { overflow: auto; cursor: grab; }
+  #viewport.dragging { cursor: grabbing; }
+  img { display: block; width: 100%; max-width: none; user-select: none; }
+  #canvas { position: relative; }
+  .code-link { position: absolute; border: 1px solid #3151a4; border-radius: 3px; }
+  .code-link:hover, .code-link:focus-visible { background: #4169e13b; outline: 2px solid #264ed6; }
+</style>
+<header aria-label="다이어그램 확대 도구">
+  <button id="out" type="button" aria-label="축소">−</button>
+  <button id="in" type="button" aria-label="확대">+</button>
+  <button id="fit" type="button">전체 보기</button>
+  <output id="zoom" aria-live="polite">100%</output>
+  <span>드래그 또는 스크롤로 이동 · 박스를 눌러 코드 보기</span>
+</header>
+<div id="viewport" tabindex="0" role="region" aria-label="이동 가능한 아키텍처 그림">
+  <div id="canvas">
+  <img id="diagram" src="images/voice-to-mail-architecture.png" width="10087" height="9328"
+       style="height:auto" draggable="false" alt="FastAPI, LangGraph, Slack, Gmail SMTP와 PostgreSQL이 연결된 음성 메일 에이전트 구조">
+  </div>
+</div>
+<script>
+  const viewport = document.querySelector('#viewport');
+  const canvas = document.querySelector('#canvas');
+  const diagram = document.querySelector('#diagram');
+  const zoom = document.querySelector('#zoom');
+  const out = document.querySelector('#out');
+  const plus = document.querySelector('#in');
+  let scale = 1;
+  let drag;
+
+  // Coordinates are measured against the 3296 × 3048 preview of the PNG.
+  const codeBoxes = [
+    ['FastAPI 라우터', 'voice_mail/presentation/routers/v1/router.py', 943, 409, 244, 89],
+    ['의존성 조립', 'wiring/voice_mail.py', 1409, 409, 286, 89],
+    ['요청 의존성', 'voice_mail/presentation/dependencies.py', 761, 698, 289, 90],
+    ['애플리케이션 서비스', 'voice_mail/application/service.py', 1218, 698, 261, 90],
+    ['워크플로우 엔진', 'voice_mail/infrastructure/langgraph/engine.py', 1270, 1236, 238, 90],
+    ['그래프 구성', 'voice_mail/infrastructure/langgraph/workflow.py', 1535, 1462, 270, 91],
+    ['오디오와 초안 노드', 'voice_mail/infrastructure/langgraph/nodes.py', 1158, 1705, 288, 90],
+    ['주소록 포트', 'voice_mail/domain/repository/contacts_repository.py', 1551, 1705, 238, 68],
+    ['발송 포트', 'voice_mail/domain/service/mail_sender.py', 1852, 1705, 238, 90],
+    ['프롬프트', 'voice_mail/infrastructure/langgraph/prompts.py', 1239, 1932, 283, 90],
+    ['검토 화면', 'voice_mail/presentation/templates/review.html', 1434, 2289, 182, 184],
+    ['예외 처리', 'shared/core/exception_handlers.py', 164, 2361, 259, 68],
+    ['로깅', 'shared/core/logger.py', 478, 2350, 238, 90],
+    ['체크포인트 관리자', 'shared/infra/database.py', 779, 2350, 273, 90],
+    ['LLM 클라이언트', 'shared/infra/llm.py', 1114, 2350, 239, 90],
+    ['API 스키마', 'voice_mail/presentation/schemas.py', 71, 2624, 299, 90],
+    ['설정', 'shared/core/config.py', 535, 2624, 239, 90],
+    ['Gmail SMTP', 'voice_mail/infrastructure/mail/gmail_smtp.py', 1793, 2376, 260, 90],
+    ['메모리 주소록', 'voice_mail/infrastructure/repositories/memory_contacts.py', 2115, 2376, 233, 128],
+    ['콘솔 발송기', 'voice_mail/infrastructure/mail/console_sender.py', 2411, 2376, 268, 90],
+    ['Slack 알림', 'voice_mail/infrastructure/slack/slack_webhook.py', 2740, 2376, 268, 90],
+    ['PostgreSQL 주소록', 'voice_mail/infrastructure/repositories/postgres_contacts.py', 3070, 2391, 186, 98],
+  ];
+
+  const source = 'https://github.com/mjlee0914/voice-to-mail-agent/blob/96b0212ffbbf97cb760c5e6468ce7f23b52ad4f0/src/';
+  for (const [label, path, x, y, width, height] of codeBoxes) {
+    const link = document.createElement('a');
+    link.className = 'code-link';
+    link.href = source + path;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.title = label + ' · 코드 보기';
+    link.setAttribute('aria-label', label + ' 코드 보기 (새 탭)');
+    Object.assign(link.style, {
+      left: `${x / 3296 * 100}%`, top: `${y / 3048 * 100}%`,
+      width: `${width / 3296 * 100}%`, height: `${height / 3048 * 100}%`,
+    });
+    canvas.append(link);
+  }
+
+  function resize(nextScale, preserveCenter = false) {
+    const oldWidth = diagram.offsetWidth;
+    const oldHeight = diagram.offsetHeight;
+    const centerX = (viewport.scrollLeft + viewport.clientWidth / 2) / oldWidth;
+    const centerY = (viewport.scrollTop + viewport.clientHeight / 2) / oldHeight;
+    scale = Math.max(1, Math.min(20, nextScale));
+    const fitWidth = Math.min(viewport.clientWidth, viewport.clientHeight * 10087 / 9328);
+    canvas.style.width = `${fitWidth * scale}px`;
+    viewport.scrollLeft = preserveCenter ? centerX * diagram.offsetWidth - viewport.clientWidth / 2 : 0;
+    viewport.scrollTop = preserveCenter ? centerY * diagram.offsetHeight - viewport.clientHeight / 2 : 0;
+    zoom.value = `${Math.round(scale * 100)}%`;
+    out.disabled = scale === 1;
+    plus.disabled = scale === 20;
+  }
+
+  out.onclick = () => resize(scale / 1.5, true);
+  plus.onclick = () => resize(scale * 1.5, true);
+  document.querySelector('#fit').onclick = () => resize(1);
+  window.addEventListener('resize', () => resize(scale, true));
+  viewport.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || event.target !== diagram) return;
+    drag = { x: event.clientX + viewport.scrollLeft, y: event.clientY + viewport.scrollTop };
+    viewport.setPointerCapture(event.pointerId);
+    viewport.classList.add('dragging');
+  });
+  viewport.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    viewport.scrollLeft = drag.x - event.clientX;
+    viewport.scrollTop = drag.y - event.clientY;
+  });
+  viewport.addEventListener('lostpointercapture', () => {
+    drag = undefined;
+    viewport.classList.remove('dragging');
+  });
+  resize(1);
+</script>
