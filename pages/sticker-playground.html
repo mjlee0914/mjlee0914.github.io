@@ -1,0 +1,27 @@
+---
+layout: null
+permalink: /sticker-playground/
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sticker Playground</title>
+<style>
+*{box-sizing:border-box}html,body,#root{margin:0;width:100%;min-height:100%;background:#2e554d}body{overflow-x:hidden}.board{position:relative;min-height:100vh;overflow:hidden;background-color:#2e554d;background-image:linear-gradient(rgba(211,227,216,.23) 1px,transparent 1px),linear-gradient(90deg,rgba(211,227,216,.23) 1px,transparent 1px);background-size:20px 20px}.item{position:absolute;width:clamp(90px,15vw,170px);height:clamp(90px,15vw,170px)}@media(max-width:600px){.item{width:clamp(80px,22vw,125px);height:clamp(80px,22vw,125px)}}
+</style>
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react/jsx-runtime":"https://esm.sh/react@18.3.1/jsx-runtime","react-dom/client":"https://esm.sh/react-dom@18.3.1/client?external=react","framer":"/assets/sticker-playground/framer-shim.js"}}</script>
+</head>
+<body><div id="root"></div>
+<script type="module">
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import PeelableSticker from 'https://framer.com/m/peelable-sticker-disable-unlink-nkESWB.js@a5EwEzgLRp8ipJIRo0AH';
+const items=[
+ [1,'Black cat',6,9,-8],[2,'Guitar cat',45,7,5],[3,'Calico cat',76,12,-5],
+ [4,'Fluffy cat',18,37,4],[5,'Singing cat',63,38,-8],[6,'Bass guitar cat',7,68,6],
+ [7,'Rock hand',43,68,-4],[8,'Cat',76,70,7]
+];
+function App(){return React.createElement('main',{className:'board'},items.map(([number,alt,x,y,rotation])=>React.createElement('div',{className:'item',key:number,style:{left:x+'%',top:y+'%'}},React.createElement(PeelableSticker,{sticker:`/assets/stickers/sticker-${number}.${number===7?'gif':'png'}`,alt,rotation,style:{width:'100%',height:'100%'},sound:false,placeSound:false}))));}
+createRoot(document.getElementById('root')).render(React.createElement(App));
+</script></body></html>
