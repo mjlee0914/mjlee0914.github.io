@@ -1,0 +1,12 @@
+# Streamlit 공식 테마 설정 (이 폴더에서 실행하는 모든 앱에 적용)
+# ascii_theme.py 의 어두운 사이버 테마와 색을 맞춘다. 원래대로 돌리려면 이 파일을 지우면 된다.
+[theme]
+base = "dark"
+primaryColor = "#ff2a6d"             # 핫핑크
+backgroundColor = "#0b0220"          # 거의 검정에 가까운 남색
+secondaryBackgroundColor = "#160a33" # 입력칸 등
+textColor = "#d1f8ff"                # 차가운 흰색
+font = "monospace"
+baseRadius = "none"
+borderColor = "#2a1a4a"
+showWidgetBorder = true

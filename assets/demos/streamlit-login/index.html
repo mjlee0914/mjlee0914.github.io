@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Streamlit 로그인 폼</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module">
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js";
+    mount({
+      entrypoint: "2_2.py",
+      requirements: ["pillow"],
+      files: {
+        "2_2.py": { url: "./2_2.py" },
+        "ascii_theme.py": { url: "./ascii_theme.py" },
+        ".streamlit/config.toml": { url: "./theme.toml" },
+        "assets/skull.png": { url: "/til/2026-12/assets/skull.png" }
+      }
+    }, document.getElementById("root"));
+  </script>
+</body>
+</html>
