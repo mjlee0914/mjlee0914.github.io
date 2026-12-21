@@ -30,3 +30,18 @@ if prompt := st.chat_input("ask chatbot"): # := 값 할당 + 조건식 체크
 
         chatbot_response = st.write_stream(generate_response())
         st.session_state["messages"].append({"role": "assistant", "content": chatbot_response})
+
+with st.sidebar:
+    st.header("6_1.py · 채팅과 스트리밍")
+    st.write("session_state에 메시지를 저장하고 반복문으로 대화 기록을 다시 그린다. chat_input은 새 입력을 받고 write_stream은 yield로 받은 조각을 차례로 출력한다.")
+    with st.expander("6_1.py 핵심 코드", expanded=True):
+        st.code('''if "messages" not in st.session_state:
+    st.session_state["messages"] = []
+for msg in st.session_state["messages"]:
+    with st.chat_message(msg["role"]):
+        st.write(msg["content"])
+
+prompt = st.chat_input("ask chatbot")
+# 이전 기록 + 새 메시지 저장 후 스트리밍
+chatbot_response = st.write_stream(generate_response())
+''', language="python")

@@ -7,8 +7,10 @@ st.set_page_config(page_title="Streamlit 실습 노트", layout="wide")
 st.title("Streamlit 실습 노트")
 st.caption("2026.12.21 · 직접 조작하면서 코드와 실행 흐름을 확인한다.")
 
-def source(filename):
-    with st.expander(f"{filename} 실습 코드 보기"):
+def source(filename, title, explanation):
+    st.markdown(f"**{filename} · {title}**")
+    st.write(explanation)
+    with st.expander(f"{filename} 전체 코드", expanded=True):
         st.code(Path(__file__).with_name(filename).read_text(), language="python")
 
 st.header("1. 레이아웃")
@@ -26,7 +28,7 @@ with st.container(border=True):
     placeholder = st.empty()
     if st.button("연결"):
         placeholder.success("connected!")
-source("4_1.py")
+source("4_1.py", "레이아웃과 출력 위치", "sidebar는 메뉴 영역, columns는 열, container는 묶음, empty는 나중에 바꿀 출력 자리다. with 블록 안에 위젯을 작성하면 그 영역에 표시된다.")
 
 tab1, tab2, tab3 = st.tabs(["menu1", "menu2", "menu3"])
 with tab1:
@@ -46,8 +48,8 @@ def show_notice():
 if st.button("공지 열기"):
     show_notice()
 st.caption("탭으로 화면을 구분하고, expander와 popover로 필요할 때 펼친다. dialog는 모달 창을 띄운다.")
-source("4_2.py")
-source("4_3.py")
+source("4_2.py", "탭과 접기", "st.tabs로 여러 화면을 나누고 st.expander로 질문의 답을 펼치거나 접는다.")
+source("4_3.py", "팝오버와 모달", "st.popover로 옵션을 열고 @st.dialog로 공지 창을 정의한다. 버튼을 누르면 공지 함수가 실행된다.")
 
 st.header("2. 작업 진행 상태")
 st.write("spinner는 작업 중임을 표시하고 progress는 수치로, status는 단계별 내용으로 진행 상황을 보여준다.")
@@ -66,7 +68,7 @@ if st.button("풍선"):
     st.balloons()
 if st.button("눈"):
     st.snow()
-source("4_4.py")
+source("4_4.py", "진행률과 알림", "spinner는 대기 상태, progress는 수치, status는 단계별 진행 내용을 표현한다. toast, balloons, snow로 완료를 알릴 수 있다.")
 
 st.header("3. 세션 상태와 콜백")
 st.write("위젯을 조작하면 스크립트가 다시 실행된다. session_state에 저장된 값은 같은 세션에서 유지된다.")
@@ -85,7 +87,7 @@ st.selectbox("화면 모드 선택", ["라이트 모드", "다크 모드", "시�
              key="theme", on_change=handle_theme_change, kwargs={"num": 100})
 st.info(st.session_state.theme_notice)
 st.caption("선택값 저장 → on_change 콜백 실행 → 스크립트 재실행. kwargs는 콜백에 이름으로 전달할 인자다. 이 예시는 안내 문구를 갱신한다.")
-source("5_1.py")
+source("5_1.py", "세션 상태와 콜백", "상태 키가 없을 때만 0으로 초기화하고 클릭할 때 1을 더한다. selectbox의 on_change는 최신 선택값을 읽어 안내 문구를 갱신한다.")
 
 st.header("4. 캐시와 객체 참조")
 st.write("같은 함수를 반복 호출할 때 cache_data는 직렬화된 결과의 복사본을, cache_resource는 같은 객체를 반환한다.")
@@ -122,7 +124,7 @@ if st.button("캐시 초기화"):
     st.session_state.pop("resource_result", None)
     st.rerun()
 st.caption("두 버튼을 반복해서 눌러 비교한다. 공유 객체를 변경하면 다른 사용자에게도 영향을 줄 수 있다.")
-source("5_2.py")
+source("5_2.py", "캐시 객체와 직렬화", "cache_resource는 같은 리스트를 반환하고 append가 누적된다. cache_data로 바꾸면 매 호출마다 복사본에만 orange가 추가된다. clear로 초기화할 수 있다.")
 
 st.header("5. 부분 재실행")
 st.write("fragment 내부 위젯은 해당 함수만 다시 실행한다. 두 시각을 비교해 본다.")
@@ -134,9 +136,9 @@ def show_live_data():
     st.button("이 구역만 새로고침")
 
 show_live_data()
-source("5_3.py")
+source("5_3.py", "부분 재실행", "@st.fragment 내부 버튼을 누르면 함수 내부 시각만 바뀐다. 두 시각을 비교하면 전체 재실행과 부분 재실행의 차이를 확인할 수 있다.")
 
 st.header("6. 페이지 이동")
 st.write("st.Page는 화면 함수를 페이지로 등록하고 st.navigation은 선택한 페이지를 반환한다. pg.run()으로 그 페이지를 실행한다.")
 st.caption("아래 코드는 별도 실행 파일의 실제 페이지 구성이다.")
-source("6_2.py")
+source("6_2.py", "페이지 등록과 탐색", "st.Page로 두 화면 함수를 등록하고 st.navigation이 현재 선택한 페이지를 반환한다. pg.run()으로 그 페이지를 실행한다.")
