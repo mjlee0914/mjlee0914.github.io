@@ -1,4 +1,5 @@
 import time
+import inspect
 from pathlib import Path
 
 import streamlit as st
@@ -51,6 +52,9 @@ st.caption("탭으로 화면을 구분하고, expander와 popover로 필요할 �
 source("4_2.py", "탭과 접기", "st.tabs로 여러 화면을 나누고 st.expander로 질문의 답을 펼치거나 접는다.")
 source("4_3.py", "팝오버와 모달", "st.popover로 옵션을 열고 @st.dialog로 공지 창을 정의한다. 버튼을 누르면 공지 함수가 실행된다.")
 
+st.markdown("**왜 `@st.dialog`를 붙였는가?**")
+st.write("일반 함수는 호출하면 화면 본문에 요소를 그린다. @st.dialog가 붙으면 함수는 독립적인 모달 창으로 렌더링된다. 공지를 본문과 분리해 사용자가 필요할 때만 열도록 했다.")
+
 st.header("2. 작업 진행 상태")
 st.write("spinner는 작업 중임을 표시하고 progress는 수치로, status는 단계별 내용으로 진행 상황을 보여준다.")
 if st.button("설치 실습 시작"):
@@ -87,6 +91,8 @@ st.selectbox("화면 모드 선택", ["라이트 모드", "다크 모드", "시�
              key="theme", on_change=handle_theme_change, kwargs={"num": 100})
 st.info(st.session_state.theme_notice)
 st.caption("선택값 저장 → on_change 콜백 실행 → 스크립트 재실행. kwargs는 콜백에 이름으로 전달할 인자다. 이 예시는 안내 문구를 갱신한다.")
+st.markdown("**왜 `on_change`와 `kwargs`를 사용했는가?**")
+st.write("on_change에는 함수 자체를 전달해야 값이 바뀌었을 때 실행된다. kwargs는 예약된 콜백 호출에 num=100을 넘긴다. 위젯 값 저장 후 콜백이 먼저 실행되므로 본문을 다시 그릴 때 최신 상태를 읽을 수 있다.")
 source("5_1.py", "세션 상태와 콜백", "상태 키가 없을 때만 0으로 초기화하고 클릭할 때 1을 더한다. selectbox의 on_change는 최신 선택값을 읽어 안내 문구를 갱신한다.")
 
 st.header("4. 캐시와 객체 참조")
@@ -124,6 +130,14 @@ if st.button("캐시 초기화"):
     st.session_state.pop("resource_result", None)
     st.rerun()
 st.caption("두 버튼을 반복해서 눌러 비교한다. 공유 객체를 변경하면 다른 사용자에게도 영향을 줄 수 있다.")
+st.markdown("#### 두 데코레이터의 실제 코드 비교")
+with st.expander("cache_data 함수 코드", expanded=True):
+    st.code(inspect.getsource(cached_data), language="python")
+    st.write("왜 썼는가? 위젯을 조작할 때마다 I/O나 데이터 가공을 반복하지 않기 위해 반환값을 저장한다. 같은 인자로 다시 호출하면 직렬화된 결과의 복사본을 받으므로 append는 원본 캐시에 누적되지 않는다.")
+with st.expander("cache_resource 함수 코드", expanded=True):
+    st.code(inspect.getsource(cached_resource), language="python")
+    st.write("왜 썼는가? 모델 및 DB 연결처럼 생성 비용이 큰 객체를 반복 생성하지 않고 재사용할 수 있다. 동일 객체를 참조하므로 리스트를 변경하면 다음 호출에도 반영된다. 사용자별 대화 기록에는 session_state를 사용한다.")
+st.caption("데코레이터는 함수 정의 위에 붙여 호출 동작을 확장하는 Python 문법이다. 캐시 함수는 처음 호출할 때 계산하고 이후 동일한 입력에는 결과를 재사용한다.")
 source("5_2.py", "캐시 객체와 직렬화", "cache_resource는 같은 리스트를 반환하고 append가 누적된다. cache_data로 바꾸면 매 호출마다 복사본에만 orange가 추가된다. clear로 초기화할 수 있다.")
 
 st.header("5. 부분 재실행")
@@ -136,6 +150,8 @@ def show_live_data():
     st.button("이 구역만 새로고침")
 
 show_live_data()
+st.markdown("**왜 `@st.fragment`를 붙였는가?**")
+st.write("일반 위젯 이벤트는 전체 스크립트를 위에서 아래로 다시 실행한다. 실시간 데이터처럼 화면 일부만 자주 갱신되는 경우 fragment 함수 내부만 다시 실행해 불필요한 전체 계산을 줄일 수 있다. 함수 밖의 화면은 전체 재실행 전까지 갱신되지 않는다.")
 source("5_3.py", "부분 재실행", "@st.fragment 내부 버튼을 누르면 함수 내부 시각만 바뀐다. 두 시각을 비교하면 전체 재실행과 부분 재실행의 차이를 확인할 수 있다.")
 
 st.header("6. 페이지 이동")
