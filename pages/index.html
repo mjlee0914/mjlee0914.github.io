@@ -14,8 +14,8 @@ title: Myzel's Pinboard
 :root{color-scheme:light;--board-bg:#f6f6f6;--ink:#2c2824}
 *{box-sizing:border-box}
 body{margin:0;background:var(--board-bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{width:min(100%,1200px);margin:clamp(12px,5vh,54px) auto 0}
-iframe{display:block;width:100%;height:clamp(244px,calc(50vw + 24px),560px);border:0;background:var(--board-bg)}
+main{--board-height:min(509px,50.9vw);width:min(100%,1200px);margin:max(12px,calc((100svh - var(--board-height))/2)) auto 0}
+iframe{display:block;width:100%;height:calc(var(--board-height) + 100px);border:0;background:var(--board-bg)}
 details{width:min(calc(100% - 24px),35rem);margin:6px auto 24px;text-align:center;font-size:14px;color:#5a5147}
 summary{cursor:pointer;display:list-item;width:max-content;margin:auto;padding:5px}
 nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem 1rem;padding:8px}
