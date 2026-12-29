@@ -1,0 +1,42 @@
+---
+layout: none
+permalink: /
+title: Myzel's Pinboard
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MJ Lee's portfolio, projects, blog, and learning notes.">
+<title>Myzel's Pinboard · MJ Lee</title>
+<style>
+:root{color-scheme:light;--board-bg:#f6f6f6;--ink:#2c2824}
+*{box-sizing:border-box}
+body{margin:0;background:var(--board-bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,1200px);margin:clamp(12px,5vh,54px) auto 0}
+iframe{display:block;width:100%;height:clamp(244px,calc(50vw + 24px),560px);border:0;background:var(--board-bg)}
+details{width:min(calc(100% - 24px),35rem);margin:6px auto 24px;text-align:center;font-size:14px;color:#5a5147}
+summary{cursor:pointer;display:list-item;width:max-content;margin:auto;padding:5px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem 1rem;padding:8px}
+nav a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:2px solid #7a4937;outline-offset:3px}
+</style>
+</head>
+<body>
+<main aria-label="Myzel's pinboard">
+<iframe title="Myzel's interactive pinboard" src="https://neat-employee-759603.framer.app/" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
+<details>
+<summary>Quick links</summary>
+<nav aria-label="Portfolio pages">
+<a href="{{ '/about/' | relative_url }}">About</a>
+<a href="{{ '/projects/' | relative_url }}">Projects</a>
+<a href="{{ '/blog/' | relative_url }}">Blog</a>
+<a href="{{ '/til/' | relative_url }}">TIL</a>
+<a href="{{ '/coding/' | relative_url }}">Coding</a>
+<a href="https://neat-employee-759603.framer.app/">Open pinboard directly</a>
+</nav>
+</details>
+</main>
+</body>
+</html>
